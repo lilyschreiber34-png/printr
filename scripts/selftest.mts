@@ -65,7 +65,7 @@ function startingInput(template: { id: string }, writeOutline: (loops: [number, 
 
 // --- Database ------------------------------------------------------------------
 
-type SqlLike = import('../src/db/index').Sql;
+type SqlLike = import('../db/index').Sql;
 
 // The address of the real database, if it is in a settings file: the live shop's first, then this computer's. Never shown.
 const savedIn = (name: string): string => {
@@ -86,13 +86,13 @@ let sql: SqlLike;
 let close: () => Promise<void> = async () => {};
 
 if (hostedAddress) {
-  const { openThrowawayHostedSql } = await import('../src/db/throwaway');
+  const { openThrowawayHostedSql } = await import('../db/throwaway');
   const hosted = await openThrowawayHostedSql(hostedAddress);
   sql = hosted.sql;
   close = hosted.done;
   console.log('running against the hosted database (everything is rolled back at the end)');
 } else {
-  const { PgliteSql, runMigrations } = await import('../src/db/index');
+  const { PgliteSql, runMigrations } = await import('../db/index');
   // In memory: a throwaway database that leaves nothing behind.
   const pglite = await new PGlite();
   sql = new PgliteSql(pglite);
@@ -105,15 +105,15 @@ g.__printrDb = Promise.resolve(sql);
 
 // --- Everything under test -----------------------------------------------------
 
-const db = await import('../src/db/index');
-const auth = await import('../src/lib/auth');
-const { checkRules, RULES_TEXT, SAFETY_USES } = await import('../src/lib/rules');
-const { checkFile, canReadFile, saveFile, fileMeta, FILE_LIMITS } = await import('../src/lib/files');
-const { getSettings, saveSettings, priced, pricePerGram } = await import('../src/lib/settings');
-const { quote, DEFAULT_PRICING, estimateGrams, shippingFor } = await import('../src/lib/pricing');
-const { MATERIALS } = await import('../src/lib/materials');
-const catalog = await import('../src/lib/catalog');
-const orders = await import('../src/lib/orders');
+const db = await import('../db/index');
+const auth = await import('../lib/auth');
+const { checkRules, RULES_TEXT, SAFETY_USES } = await import('../lib/rules');
+const { checkFile, canReadFile, saveFile, fileMeta, FILE_LIMITS } = await import('../lib/files');
+const { getSettings, saveSettings, priced, pricePerGram } = await import('../lib/settings');
+const { quote, DEFAULT_PRICING, estimateGrams, shippingFor } = await import('../lib/pricing');
+const { MATERIALS } = await import('../lib/materials');
+const catalog = await import('../lib/catalog');
+const orders = await import('../lib/orders');
 const chat = await import('../lib/chat');
 const { recentEmails } = await import('../lib/email');
 const { unreadCount, listNotifications } = await import('../lib/notify');
