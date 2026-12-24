@@ -14,8 +14,8 @@ import { loadSettings } from './settings.mts';
 
 loadSettings();
 
-const { getDb, closeDb } = await import('../src/db/index');
-const { MIGRATIONS } = await import('../src/db/migrations');
+const { getDb, closeDb } = await import('../db/index');
+const { MIGRATIONS } = await import('../db/migrations');
 
 const db = await getDb();
 const { rows } = await db.query<{ id: string }>('select id from migrations');
