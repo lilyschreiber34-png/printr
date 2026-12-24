@@ -187,8 +187,8 @@ await section('Accounts, sessions and the second factor', async () => {
   check('the address is marked confirmed', !!verified?.emailVerifiedAt);
 
   // The second factor: the test vectors come from RFC 6238.
-  const { totp, verifyTotp, generateSecret, base32Decode } = await import('../src/lib/totp');
-  const { encryptText, decryptText } = await import('../src/lib/crypto');
+  const { totp, verifyTotp, generateSecret, base32Decode } = await import('../lib/totp');
+  const { encryptText, decryptText } = await import('../lib/crypto');
   const rfcSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
   check('RFC 6238 test vector at 59 seconds', (await totp(rfcSecret, 59_000)) === '287082', await totp(rfcSecret, 59_000));
   check('the same vector at 1111111109 seconds', (await totp(rfcSecret, 1_111_111_109_000)) === '081804', await totp(rfcSecret, 1_111_111_109_000));
@@ -225,17 +225,17 @@ await section('Accounts, sessions and the second factor', async () => {
   Object.assign(globalThis, { __selftest: { buyer, maker, stranger } });
 });
 
-const people = (globalThis as unknown as { __selftest?: { buyer: import('../src/lib/auth').User; maker: import('../src/lib/auth').User; stranger: import('../src/lib/auth').User } }).__selftest;
+const people = (globalThis as unknown as { __selftest?: { buyer: import('../lib/auth').User; maker: import('../lib/auth').User; stranger: import('../lib/auth').User } }).__selftest;
 if (!people) throw new Error('The accounts section did not finish; nothing else can run.');
 const { buyer, maker, stranger } = people;
 
 // --- Geometry ------------------------------------------------------------------
 
 await section('Geometry: solids measure what they should', async () => {
-  const { edgeStats, volumeMm3, bounds, circle, rect, flatten, signedArea } = await import('../src/lib/cad/mesh');
-  const { box, tube, cylinder, sphere, cone, torus, cup, extrude } = await import('../src/lib/cad/primitives');
+  const { edgeStats, volumeMm3, bounds, circle, rect, flatten, signedArea } = await import('../lib/cad/mesh');
+  const { box, tube, cylinder, sphere, cone, torus, cup, extrude } = await import('../lib/cad/primitives');
   type Pt = [number, number];
-  const solid = (name: string, mesh: import('../src/lib/cad/mesh').Mesh, expected: number, tolerance = 0.02) => {
+  const solid = (name: string, mesh: import('../lib/cad/mesh').Mesh, expected: number, tolerance = 0.02) => {
     const stats = edgeStats(mesh);
     const volume = volumeMm3(mesh);
     check(`${name} is closed and has the right volume`, stats.closed && Math.abs(volume - expected) / expected < tolerance, `${volume.toFixed(1)} mm³, expected ${expected.toFixed(1)}`);
@@ -264,7 +264,7 @@ await section('Geometry: solids measure what they should', async () => {
     const truth = Math.abs(signedArea(outline)) - holes.reduce((s, h) => s + Math.abs(signedArea(h)), 0);
     return [Math.abs(net - truth) < 1e-3 && Math.abs(sum - truth) < 1e-3 && areas.every((a) => a > 0), shape.triangles.length];
   };
-  const { SILHOUETTES } = await import('../src/lib/cad/silhouettes');
+  const { SILHOUETTES } = await import('../lib/cad/silhouettes');
   let shapeFailures = 0;
   for (const s of SILHOUETTES) if (!fills(s.outline, [circle(s.anchor[0], s.anchor[1], 2.5, 32)])[0]) shapeFailures++;
   if (!fills(L, [circle(20, 5, 2.5, 32), circle(5, 20, 2.5, 32)])[0]) shapeFailures++;
@@ -309,8 +309,8 @@ await section('Geometry: solids measure what they should', async () => {
   }
   check('random outlines with holes fill exactly and come out as closed solids', exact === tried && open === 0 && tried > 200, `${exact} of ${tried} fill exactly, ${open} not closed`);
 
-  const { writeOutline } = await import('../src/lib/trace');
-  const parts = await import('../src/lib/cad/parts');
+  const { writeOutline } = await import('../lib/trace');
+  const parts = await import('../lib/cad/parts');
   // Each failure says which shape, at what size, and what was wrong with it.
   const wrong: string[] = [];
   for (const template of parts.TEMPLATES) {
@@ -363,12 +363,12 @@ await section('Geometry: solids measure what they should', async () => {
 });
 
 await section('Geometry: files to keep and to print', async () => {
-  const { edgeStats, volumeMm3 } = await import('../src/lib/cad/mesh');
-  const { toBinaryStl, parseStl, looksLikeStl } = await import('../src/lib/cad/stl');
-  const { to3mf } = await import('../src/lib/cad/threeMf');
-  const { toStep, groupCoplanar } = await import('../src/lib/cad/step');
-  const { TEMPLATES, normalizeParams, buildPart } = await import('../src/lib/cad/parts');
-  const { writeOutline } = await import('../src/lib/trace');
+  const { edgeStats, volumeMm3 } = await import('../lib/cad/mesh');
+  const { toBinaryStl, parseStl, looksLikeStl } = await import('../lib/cad/stl');
+  const { to3mf } = await import('../lib/cad/threeMf');
+  const { toStep, groupCoplanar } = await import('../lib/cad/step');
+  const { TEMPLATES, normalizeParams, buildPart } = await import('../lib/cad/parts');
+  const { writeOutline } = await import('../lib/trace');
 
   // A CAD kernel reads the STEP back. It is a development-only dependency; without it this part is skipped.
   type Kernel = { ReadStepFile(bytes: Uint8Array, arg: null): { success: boolean; meshes: { attributes: { position: { array: number[] } }; index: { array: number[] } }[] } };
@@ -413,7 +413,7 @@ await section('Geometry: files to keep and to print', async () => {
   }
   check(`STL, 3MF and STEP come out right for all ${TEMPLATES.length} templates`, wrong === 0, `${wrong} wrong, ${stepRead} STEP files read back by a CAD kernel`);
 
-  const { toAsciiStl } = await import('../src/lib/cad/stl');
+  const { toAsciiStl } = await import('../lib/cad/stl');
   const mesh = buildPart(TEMPLATES[0]!, normalizeParams(TEMPLATES[0]!, {}));
   check('text STL is read back too', (() => { const back = parseStl(new TextEncoder().encode(toAsciiStl(mesh, 'x'))); return !!back && Math.abs(volumeMm3(back) - volumeMm3(mesh)) / volumeMm3(mesh) < 1e-4; })());
 
@@ -422,7 +422,7 @@ await section('Geometry: files to keep and to print', async () => {
 });
 
 await section('Geometry: pictures of layers', async () => {
-  const { cylinder, tube, box } = await import('../src/lib/cad/primitives');
+  const { cylinder, tube, box } = await import('../lib/cad/primitives');
   const round = sliceLoops(cylinder(20, 10), 5);
   const hollow = sliceLoops(tube(20, 10, 5), 2.5);
   const square = sliceLoops(box(10, 10, 10), 5);
@@ -494,7 +494,7 @@ await section('Prices and settings', async () => {
   const before = await getSettings();
   const saved = await saveSettings({ ...before, pricing: { ...before.pricing, machineHourCents: 250, shippingFreeOverCents: null }, materials: before.materials.map((m) => (m.id === 'petg' ? { ...m, pricePerGramCents: 9 } : m)) });
   check('settings survive being saved and read back', saved.pricing.machineHourCents === 250 && saved.pricing.shippingFreeOverCents === null && pricePerGram(await getSettings(), 'petg') === 9);
-  const { normalizeSettings, offeredMaterials } = await import('../src/lib/settings');
+  const { normalizeSettings, offeredMaterials } = await import('../lib/settings');
   const halfEdited = normalizeSettings({ pricing: { machineHourCents: 'abc', setupFeeCents: -5 }, leadDays: 0 });
   check('nonsense in a half-edited row falls back to the defaults', halfEdited.pricing.machineHourCents === DEFAULT_PRICING.machineHourCents && halfEdited.pricing.setupFeeCents === DEFAULT_PRICING.setupFeeCents && halfEdited.leadDays === 1);
   const custom = priced(await getSettings(), { shape, material: 'petg', quantity: 1, custom: false, perOrderFees: false });
@@ -745,10 +745,10 @@ await section('A shop order', async () => {
 });
 
 await section('Printing: a job from the queue to the printer and back', async () => {
-  const printers = await import('../src/lib/printers');
-  const jobs = await import('../src/lib/jobs');
-  const profiles = await import('../src/lib/profiles');
-  const { acceptReports } = await import('../src/lib/bridge-reports');
+  const printers = await import('../lib/printers');
+  const jobs = await import('../lib/jobs');
+  const profiles = await import('../lib/profiles');
+  const { acceptReports } = await import('../lib/bridge-reports');
   const { bedCheck, cleanReport } = printers;
   const stranger = { id: 'brg_stranger', name: 'Somewhere else' };
   const someone = { id: crypto.randomUUID(), role: 'buyer' as const, bannedAt: null };
@@ -777,7 +777,7 @@ await section('Printing: a job from the queue to the printer and back', async ()
   const created = await jobs.createJobs({ orderId: order.id, printerId: printer.id, profileId: profile.id, note: 'Blue, as asked.' }, maker.id);
   check('a paid order becomes one job for each copy, each with its own model file', created.ok && created.jobs.length === 2 && created.jobs.every((j) => j.status === 'pending' && j.modelFileId && j.printerId === printer.id && j.profileId === profile.id && j.note === 'Blue, as asked.'));
   if (!created.ok) return;
-  const [job, copy] = created.jobs as [import('../src/lib/jobs').Job, import('../src/lib/jobs').Job];
+  const [job, copy] = created.jobs as [import('../lib/jobs').Job, import('../lib/jobs').Job];
   check('the same order cannot be queued twice', !(await jobs.createJobs({ orderId: order.id }, maker.id)).ok);
 
   // --- Two separate yeses ---------------------------------------------------------------------
@@ -805,7 +805,7 @@ await section('Printing: a job from the queue to the printer and back', async ()
   check('and is told that this printer is not its business', (await acceptReports(stranger, [{ printer: printer.id, state: 'idle' }])).unknown.join() === printer.id);
   const first = await acceptReports(bridge!, []);
   const command = first.commands[0];
-  check('the bridge is handed the start, with everything it needs to slice', first.commands.length === 1 && command?.type === 'start' && (command.payload.model as { url: string }).url === `/api/bridge/model?job=${job.id}` && (command.payload.settings as import('../src/lib/profiles').SliceSettings).nozzleTempC === profile.settings.nozzleTempC && (command.payload.printer as { nozzleMm: number }).nozzleMm === 0.4);
+  check('the bridge is handed the start, with everything it needs to slice', first.commands.length === 1 && command?.type === 'start' && (command.payload.model as { url: string }).url === `/api/bridge/model?job=${job.id}` && (command.payload.settings as import('../lib/profiles').SliceSettings).nozzleTempC === profile.settings.nozzleTempC && (command.payload.printer as { nozzleMm: number }).nozzleMm === 0.4);
   check('and only once', (await acceptReports(bridge!, [])).commands.length === 0);
 
   await jobs.commandResult(command!.id, false, 'The printer refused the file.');
@@ -829,7 +829,7 @@ await section('Printing: a job from the queue to the printer and back', async ()
   check('while it prints, the bridge keeps a timelapse picture now and then and a camera picture more often', printing.timelapse[printer.id] === 15 && printing.snapshots[printer.id] === 15);
 
   // That the dashboard is open is kept in the database, so every copy of the server on a hosted shop can see it.
-  const { noteDashboardVisit } = await import('../src/lib/bridge');
+  const { noteDashboardVisit } = await import('../lib/bridge');
   await noteDashboardVisit();
   const watched = await acceptReports(bridge!, [{ printer: printer.id, state: 'printing', detail: { progress: 4 } }]);
   check('once the dashboard has asked, the bridge is told somebody is watching, and sends camera pictures every few seconds', watched.watching === true && watched.snapshots[printer.id] === 3);
