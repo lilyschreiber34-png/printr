@@ -1,0 +1,479 @@
+/* Class names are looked for in src/ only, and nothing else. Left to find them
+   by itself, Tailwind walked every file in node_modules as well (this project
+   sits inside another project's folder, so its ignore file was not honoured):
+   tens of thousands of files, eight seconds, longer than the development
+   server waits for its stylesheet. */
+@import "tailwindcss" source(none);
+@source "../";
+
+/* Dark mode is driven by a class on <html>, set before first paint by the
+   script in the root layout (saved choice, else the system preference). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Fixed brand colors: the mark, the gradient accents, and the two extremes of
+   ink and paper that buttons are made of. Names are colours, not moods: the
+   mood is in the semantic variables below. */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Sora Variable', 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Roboto Mono', monospace;
+  /* Iris: the near end of the accent gradient (a confident indigo). */
+  --color-iris: #6366f1;
+  --color-iris-deep: #4f46e5;
+  --color-iris-bright: #818cf8;
+  --color-iris-pale: #eef0ff;
+  /* The far end of the gradient. */
+  --color-violet: #8b5cf6;
+  /* Carbon: deep navy ink, the dark buttons and the footer. */
+  --color-carbon: #0b1020;
+  --color-carbon-deep: #060a16;
+  /* Paper: the lightest surface there is. */
+  --color-paper: #f7f8fc;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+}
+
+/* Semantic colors that flip between light and dark. */
+:root {
+  color-scheme: light;
+  --bg: #f7f8fc;
+  --bg-soft: #eef1f7;
+  --surface: #ffffff;
+  --surface-2: #f4f6fb;
+  --ink: #0e1526;
+  --ink-soft: #3f4966;
+  --muted: #697390;
+  --line: #e5e8f2;
+  --line-strong: #ccd3e3;
+  /* Buttons and text: dark enough for white text to pass contrast on it. */
+  --brand: #4f46e5;
+  --brand-hover: #4338ca;
+  --brand-bright: #6366f1;
+  --brand-soft: #eef0ff;
+  --on-brand: #ffffff;
+  --cool: #0369a1;
+  --cool-soft: #e0f2fe;
+  --ok: #047857;
+  --ok-soft: #d1fae5;
+  --warn: #a16207;
+  --warn-soft: #fef3c7;
+  --danger: #e11d48;
+  --danger-soft: #ffe4e9;
+  --shadow-card: 0 1px 2px rgb(14 21 38 / 0.03), 0 10px 30px -14px rgb(14 21 38 / 0.14);
+  --shadow-pop: 0 2px 6px rgb(14 21 38 / 0.06), 0 24px 56px -20px rgb(14 21 38 / 0.3);
+  --shadow-brand: 0 10px 24px -10px rgb(79 70 229 / 0.55);
+  --glow: rgb(99 102 241 / 0.16);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #070a14;
+  --bg-soft: #0d1220;
+  --surface: #101628;
+  --surface-2: #171f36;
+  --ink: #eef1fb;
+  --ink-soft: #b6bfd8;
+  --muted: #8b95b2;
+  --line: #1f2842;
+  --line-strong: #303c5e;
+  /* A lighter iris with dark text on it reads better on the deep navy. */
+  --brand: #a5b4fc;
+  --brand-hover: #c7d2fe;
+  --brand-bright: #818cf8;
+  --brand-soft: #25235a;
+  --on-brand: #0e1526;
+  --cool: #7dd3fc;
+  --cool-soft: #0c2a3f;
+  --ok: #34d399;
+  --ok-soft: #0b3328;
+  --warn: #fbbf24;
+  --warn-soft: #3a2a0a;
+  --danger: #fb7185;
+  --danger-soft: #42141f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 2px 8px rgb(0 0 0 / 0.45), 0 28px 70px -24px rgb(0 0 0 / 0.85);
+  --shadow-brand: 0 10px 24px -10px rgb(165 180 252 / 0.35);
+  --glow: rgb(129 140 248 / 0.14);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-cool: var(--cool);
+  --color-cool-soft: var(--cool-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-brand: var(--shadow-brand);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  /* Headings have a face of their own: geometric, a little technical, like the parts. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand-bright);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
+  }
+  button,
+  [role='button'],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+  /* Numbers that line up: prices, sizes, layer counts. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-card);
+  }
+  /* The accent as a wash behind the opening screen: two soft pools of colour,
+     one at each corner. Nothing in them is content. */
+  .aurora {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .aurora::before,
+  .aurora::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    filter: blur(72px);
+    pointer-events: none;
+  }
+  .aurora::before {
+    width: 46rem;
+    height: 30rem;
+    right: -10rem;
+    top: -10rem;
+    background: radial-gradient(closest-side, rgb(99 102 241 / 0.3), transparent);
+  }
+  .aurora::after {
+    width: 38rem;
+    height: 26rem;
+    left: -14rem;
+    bottom: -12rem;
+    background: radial-gradient(closest-side, rgb(217 70 239 / 0.17), transparent);
+  }
+  .dark .aurora::before {
+    background: radial-gradient(closest-side, rgb(99 102 241 / 0.32), transparent);
+  }
+  .dark .aurora::after {
+    background: radial-gradient(closest-side, rgb(192 38 211 / 0.2), transparent);
+  }
+  /* The accent gradient, running through a word or a line of a headline. */
+  .text-gradient {
+    background: linear-gradient(100deg, var(--color-iris) 0%, var(--color-violet) 55%, #d946ef 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .text-gradient {
+    background: linear-gradient(100deg, #a5b4fc 0%, #c4b5fd 55%, #f0abfc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* A footer in the dark ink, in either mode: the same variables, read against it. */
+  .footer-dark {
+    --ink: #eef1fb;
+    --ink-soft: #b9c1d9;
+    --muted: #8f99b6;
+    --line: #232d4a;
+    --line-strong: #34406a;
+    --brand: #a5b4fc;
+    background: var(--color-carbon);
+    color: var(--ink);
+  }
+  .field {
+    width: 100%;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  /* 16px keeps iOS from zooming the page when a field is focused. */
+  .field::placeholder {
+    color: var(--muted);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--brand-bright);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-bright) 22%, transparent);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .field:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  textarea.field {
+    resize: vertical;
+    min-height: 5rem;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.4rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 1.15rem) 50%, calc(100% - 0.8rem) 50%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .icon-btn:hover {
+    background: var(--bg-soft);
+    color: var(--ink);
+  }
+  .icon-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background: transparent;
+  }
+  /* A link written as text that still has room for a thumb: 36px tall, centred. */
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chip:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-carbon);
+    border-color: var(--color-carbon);
+    color: var(--color-paper);
+  }
+  .dark .chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--color-carbon);
+  }
+  /* The look of a printed surface: fine horizontal layer lines. */
+  .strata {
+    background-image: repeating-linear-gradient(to bottom, rgb(14 21 38 / 0.06) 0 1px, transparent 1px 7px);
+  }
+  .dark .strata {
+    background-image: repeating-linear-gradient(to bottom, rgb(238 241 251 / 0.05) 0 1px, transparent 1px 7px);
+  }
+  /* The print bed: a 10 mm grid in perspective under a model. */
+  .bed {
+    background-color: var(--bg-soft);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .glow {
+    background: radial-gradient(ellipse at 70% 20%, var(--glow), transparent 60%);
+  }
+  .legal h2 {
+    font-size: 1.25rem;
+    margin: 2.25rem 0 0.6rem;
+  }
+  .legal h3 {
+    font-size: 1.05rem;
+    margin: 1.6rem 0 0.4rem;
+  }
+  .legal p,
+  .legal li {
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .legal ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0.5rem 0;
+  }
+  .legal a {
+    color: var(--brand);
+    text-decoration: underline;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* Room for the row of tabs at the bottom of a phone screen (mobile-tabs.tsx). */
+  .pb-tabs {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (width >= 48rem) {
+    .pb-tabs {
+      padding-bottom: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.28s ease-out both;
+}
+/* A model builds up from the bed, one layer after another (lib/render/iso.ts).
+   Each layer waits the time in --d; the top and the shadow come last. */
+.print-build path,
+.print-finish,
+.print-shadow {
+  animation: print-layer 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.print-finish,
+.print-shadow {
+  animation-name: print-finish;
+  animation-duration: 0.6s;
+  animation-timing-function: ease-out;
+}
+.print-shadow {
+  animation-name: print-shadow;
+  animation-delay: 0ms;
+}
+@keyframes print-layer {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes print-finish {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes print-shadow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes layer-sweep {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 14px;
+  }
+}
+.layer-sweep {
+  animation: layer-sweep 0.9s linear infinite;
+}
