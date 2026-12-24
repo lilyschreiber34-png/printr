@@ -25,7 +25,7 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   process.exit(1);
 }
 
-const { getDb } = await import('../src/db/index');
+const { getDb } = await import('../db/index');
 const db = await getDb();
 const { rows } = await db.query<{ email: string; role: string }>(
   `update users set role = 'maker', email_verified_at = coalesce(email_verified_at, now()), updated_at = now()
