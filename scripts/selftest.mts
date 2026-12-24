@@ -114,23 +114,23 @@ const { quote, DEFAULT_PRICING, estimateGrams, shippingFor } = await import('../
 const { MATERIALS } = await import('../src/lib/materials');
 const catalog = await import('../src/lib/catalog');
 const orders = await import('../src/lib/orders');
-const chat = await import('../src/lib/chat');
-const { recentEmails } = await import('../src/lib/email');
-const { unreadCount, listNotifications } = await import('../src/lib/notify');
-const { rateLimit } = await import('../src/lib/signals');
-const { stripeEnabled, demoPayments, createCheckout, refundPayment } = await import('../src/lib/payments');
-const designs = await import('../src/lib/designs');
-const { sliceLoops, layerStackSvg } = await import('../src/lib/render/iso');
-const { packMesh } = await import('../src/lib/designs');
-const { passwordProblem, isValidEmail, parseLengthMm, formatMm, formatMoney } = await import('../src/lib/validation');
-const { trackingLink, cleanTrackingNumber } = await import('../src/lib/shipping');
+const chat = await import('../lib/chat');
+const { recentEmails } = await import('../lib/email');
+const { unreadCount, listNotifications } = await import('../lib/notify');
+const { rateLimit } = await import('../lib/signals');
+const { stripeEnabled, demoPayments, createCheckout, refundPayment } = await import('../lib/payments');
+const designs = await import('../lib/designs');
+const { sliceLoops, layerStackSvg } = await import('../lib/render/iso');
+const { packMesh } = await import('../lib/designs');
+const { passwordProblem, isValidEmail, parseLengthMm, formatMm, formatMoney } = await import('../lib/validation');
+const { trackingLink, cleanTrackingNumber } = await import('../lib/shipping');
 
 // A 1 × 1 PNG, enough for the picture check, which looks at the first bytes.
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const picture = (name: string, who: string) => saveFile({ kind: 'image', name, bytes: new Uint8Array(PIXEL), uploaderId: who, ownerId: who });
 const signals = { ipHash: 'selftest-ip', userAgent: 'selftest' };
 /** The order a successful change gives back; a refused one stops the section with the reason. */
-const done = (result: import('../src/lib/orders').OrderResult) => {
+const done = (result: import('../lib/orders').OrderResult) => {
   if (!result.ok) throw new Error(result.error);
   return result.order;
 };
