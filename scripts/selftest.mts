@@ -998,7 +998,7 @@ await section('Payment without Stripe', async () => {
   const checkout = await createCheckout(made.order);
   check('without a key there is no card page', !checkout.ok);
   check('a payment recorded by hand has nowhere to return to, which is fine', (await refundPayment({ stripePaymentIntent: made.order.stripePaymentIntent, stripeCheckoutId: made.order.stripeCheckoutId }, 500)).ok);
-  const { handleStripeWebhook } = await import('../src/lib/webhooks');
+  const { handleStripeWebhook } = await import('../lib/webhooks');
   const forged = await handleStripeWebhook(Buffer.from('{"id":"evt_1","type":"checkout.session.completed"}'), 'not-a-signature');
   check('a message that Stripe did not sign is turned away', !forged.ok);
 });
