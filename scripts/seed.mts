@@ -13,8 +13,8 @@ import { loadSettings } from './settings.mts';
 
 loadSettings();
 
-const { listProducts } = await import('../src/lib/catalog');
-const { closeDb } = await import('../src/db/index');
+const { listProducts } = await import('../lib/catalog');
+const { closeDb } = await import('../db/index');
 
 const products = await listProducts();
 await closeDb();
